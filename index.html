@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EBULX.DEV — Разработка сайтов любого уровня сложности</title>
+    <link rel="preconnect" href="https://googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #060609;
+            --bg-card: rgba(18, 18, 26, 0.78);
+            --accent-cyan: #00f0ff;
+            --accent-purple: #8a2be2;
+            --accent-green: #00ff88;
+            --text-main: #f4f4f8;
+            --text-muted: #8e8ea0;
+            --border-glass: rgba(255, 255, 255, 0.09);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            line-height: 1.6;
+            cursor: none;
+        }
+
+        @media (max-width: 850px) {
+            body { cursor: auto; }
+            .custom-cursor { display: none !important; }
+        }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-dark); }
+        ::-webkit-scrollbar-thumb { background: #222230; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-cyan); }
+
+        .custom-cursor {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 16px;
+            height: 16px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            transition: width 0.25s ease, height 0.25s ease, background 0.25s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            font-weight: 700;
+            color: #000;
+            text-transform: uppercase;
+        }
+
+        .custom-cursor.active {
+            width: 92px;
+            height: 92px;
+            background: rgba(0, 240, 255, 0.95);
+            box-shadow: 0 0 25px rgba(0, 240, 255, 0.65);
+        }
+
+        .hover-preview {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 340px;
+            height: 210px;
+            border-radius: 14px;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 900;
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.6) rotate(-4deg);
+            transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            border: 2px solid var(--accent-cyan);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), 0 0 30px rgba(0, 240, 255, 0.35);
+            background: #111;
+        }
+
+        .hover-preview.visible {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1) rotate(0deg);
+        }
+
+        .hover-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .hover-preview-badge {
+            position: absolute;
+            bottom: 10px;
+            left: 10px;
+            background: rgba(6, 6, 9, 0.88);
+            backdrop-filter: blur(8px);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 11px;
+            color: var(--accent-cyan);
+            border: 1px solid var(--border-glass);
+        }
+
+        @media (max-width: 900px) {
+            .hover-preview { display: none !important; }
+        }
+
+        header {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(6, 6, 9, 0.8);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-glass);
+        }
+
+        .logo {
+            font-family: 'Unbounded', sans-serif;
+            font-weight: 900;
+            font-size: 1.3rem;
+            letter-spacing: -0.5px;
+            color: var(--text-main);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+        }
+
+        .logo span {
+            color: var(--accent-cyan);
+            text-shadow: 0 0 15px rgba(0, 240, 255, 0.55);
+        }
+
+        nav {
+            display: flex;
+            gap: 28px;
+        }
+
+        nav a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        nav a:hover {
+            color: var(--accent-cyan);
+        }
+
+        @media (max-width: 850px) {
+            nav { display: none; }
+        }
+
+        .btn-glow {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 13px 26px;
+            background: linear-gradient(135deg, var(--accent-cyan), #0099ff);
+            color: #000;
+            font-family: 'Unbounded', sans-serif;
+            font-weight: 700;
+            font-size: 0.8rem;
+            border-radius: 8px;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.3s;
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
+        }
+
+        .btn-glow:hover {
+            box-shadow: 0 0 35px rgba(0, 240, 255, 0.75);
+        }
+
+        .btn-outline {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px 28px;
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--text-main);
+            font-family: 'Unbounded', sans-serif;
+            font-weight: 600;
+            font-size: 0.82rem;
+            border-radius: 8px;
+            text-decoration: none;
+            border: 1px solid var(--border-glass);
+            transition: all 0.3s;
+        }
+
+        .btn-outline:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(0, 240, 255, 0.1);
+        }
+
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 120px 5% 80px;
+            overflow: hidden;
+        }
+
+        #hero-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+        }
+
+        .hero-glow-blob {
+            position: absolute;
+            width: 520px;
+            height: 520px;
+            background: radial-gradient(circle, rgba(138, 43, 226, 0.25) 0%, rgba(0, 240, 255, 0.06) 50%, transparent 70%);
+            top: 15%;
+            right: 5%;
+            filter: blur(60px);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            max-width: 920px;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 16px;
+            background: rgba(0, 255, 136, 0.08);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 50px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            color: var(--accent-green);
+            margin-bottom: 24px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent-green);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(1.3); }
+        }
+
+        .hero h1 {
+            font-family: 'Unbounded', sans-serif;
+            font-size: clamp(2rem, 4.8vw, 4.1rem);
+            font-weight: 900;
+            line-height: 1.12;
+            margin-bottom: 24px;
+            letter-spacing: -1px;
+        }
+
+        .glitch-text {
+            background: linear-gradient(90deg, #fff, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+            min-height: 1.15em;
+        }
+
+        .hero p {
+            font-size: clamp(1rem, 1.4vw, 1.2rem);
+            color: var(--text-muted);
+            max-width: 680px;
+            margin-bottom: 36px;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .marquee-wrapper {
+            background: rgba(255, 255, 255, 0.02);
+            border-top: 1px solid var(--border-glass);
+            border-bottom: 1px solid var(--border-glass);
+            padding: 18px 0;
+            overflow: hidden;
+            white-space: nowrap;
+            position: relative;
+            z-index: 2;
+        }
+
+        .marquee-track {
+            display: inline-flex;
+            animation: marquee 26s linear infinite;
+        }
+
+        .marquee-item {
+            font-family: 'Unbounded', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 700;
+color: var(--text-muted);
+margin: 0 32px;
+display: flex;
+align-items: center;
+gap: 10px;
+}
+.marquee-item span {
+color: var(--accent-cyan);
+}
+@keyframes marquee {
+0% { transform: translateX(0); }
+100% { transform: translateX(-50%); }
+}
+section {
+padding: 100px 5%;
+position: relative;
+z-index: 2;
+}
+.section-header {
+margin-bottom: 56px;
+}
+.section-tag {
+font-family: 'JetBrains Mono', monospace;
+color: var(--accent-cyan);
+font-size: 0.85rem;
+text-transform: uppercase;
+letter-spacing: 2px;
+display: block;
+margin-bottom: 10px;
+}
+.section-title {
+font-family: 'Unbounded', sans-serif;
+font-size: clamp(1.8rem, 3.5vw, 2.8rem);
+font-weight: 800;
+line-height: 1.2;
+}
+.levels-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(275px, 1fr));
+gap: 24px;
+}
+.level-card {
+background: var(--bg-card);
+border: 1px solid var(--border-glass);
+border-radius: 18px;
+padding: 32px 26px;
+backdrop-filter: blur(12px);
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+transition: border-color 0.3s, box-shadow 0.3s;
+position: relative;
+overflow: hidden;
+transform-style: preserve-3d;
+}
+.level-card:hover {
+border-color: var(--accent-cyan);
+box-shadow: 0 15px 40px rgba(0, 240, 255, 0.14);
+}
+.level-card.featured {
+border-color: rgba(138, 43, 226, 0.65);
+background: linear-gradient(180deg, rgba(138, 43, 226, 0.14) 0%, rgba(18, 18, 26, 0.88) 100%);
+}
+.level-badge {
+display: inline-block;
+font-family: 'JetBrains Mono', monospace;
+font-size: 0.75rem;
+padding: 4px 10px;
+border-radius: 6px;
+background: rgba(0, 240, 255, 0.12);
+color: var(--accent-cyan);
+margin-bottom: 16px;
+width: fit-content;
+}
+.level-card.featured .level-badge {
+background: rgba(138, 43, 226, 0.28);
+color: #d896ff;
+}
+.level-card h3 {
+font-family: 'Unbounded', sans-serif;
+font-size: 1.3rem;
+margin-bottom: 10px;
+}
+.level-desc {
+color: var(--text-muted);
+font-size: 0.9rem;
+margin-bottom: 20px;
+}
+.level-meta {
+display: flex;
+justify-content: space-between;
+padding: 12px 0;
+border-top: 1px solid var(--border-glass);
+border-bottom: 1px solid var(--border-glass);
+margin-bottom: 20px;
+font-family: 'JetBrains Mono', monospace;
+font-size: 0.85rem;
+}
+.level-price {
+color: var(--accent-green);
+font-weight: 700;
+}
+.level-features {
+list-style: none;
+margin-bottom: 24px;
+flex-grow: 1;
+}
+.level-features li {
+font-size: 0.88rem;
+color: #d0d0dc;
+margin-bottom: 10px;
+padding-left: 20px;
+position: relative;
+}
+.level-features li::before {
+content: "▹";
+position: absolute;
+left: 0;
+color: var(--accent-cyan);
+}
+.level-stack {
+font-family: 'JetBrains Mono', monospace;
+font-size: 0.75rem;
+color: var(--text-muted);
+margin-bottom: 20px;
+}
+.level-card .btn-outline {
+width: 100%;
+padding: 12px;
+}
+.portfolio-list {
+border-top: 1px solid var(--border-glass);
+}
+.portfolio-row {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 32px 20px;
+border-bottom: 1px solid var(--border-glass);
+transition: background 0.3s, padding-left 0.3s;
+gap: 20px;
+flex-wrap: wrap;
+}
+.portfolio-row:hover {
+background: rgba(0, 240, 255, 0.05);
+padding-left: 36px;
+}
+.portfolio-info h3 {
+font-family: 'Unbounded', sans-serif;
+font-size: clamp(1.15rem, 2.1vw, 1.7rem);
+margin-bottom: 6px;
+transition: color 0.3s;
+}
+.portfolio-row:hover .portfolio-info h3 {
+color: var(--accent-cyan);
+}
+.portfolio-info p {
+color: var(--text-muted);
+font-size: 0.95rem;
+}
+.portfolio-tags {
+display: flex;
+gap: 10px;
+flex-wrap: wrap;
+align-items: center;
+}
+.tag-pill {
+font-family: 'JetBrains Mono', monospace;
+font-size: 0.75rem;
+padding: 6px 12px;
+border-radius: 50px;
+background: rgba(255, 255, 255, 0.05);
+border: 1px solid var(--border-glass);
+}
+.mobile-thumb {
+display: none;
+width: 100%;
+height: 190px;
+object-fit: cover;
+border-radius: 10px;
+margin-top: 12px;
+}
+@media (max-width: 900px) {
+.mobile-thumb { display: block; }
+}
+.calc-container {
+display: grid;
+grid-template-columns: 1.4fr 1fr;
+gap: 32px;
+background: var(--bg-card);
+border: 1px solid var(--border-glass);
+border-radius: 22px;
+padding: 40px;
+backdrop-filter: blur(16px);
+}
+@media (max-width: 900px) {
+.calc-container {
+grid-template-columns: 1fr;
+padding: 24px;
+}
+}
+.calc-group-title {
+font-family: 'Unbounded', sans-serif;
+font-size: 1rem;
+margin-bottom: 16px;
+color: var(--text-main);
+}
+.calc-levels {
+display: grid;
+grid-template-columns: repeat(2, 1fr);
+gap: 12px;
+margin-bottom: 30px;
+}
+@media (max-width: 550px) {
+.calc-levels { grid-template-columns: 1fr; }
+}
+.calc-radio-btn {
+padding: 16px;
+border-radius: 12px;
+border: 1px solid var(--border-glass);
+background: rgba(255, 255, 255, 0.02);
+transition: all 0.25s;
+user-select: none;
+cursor: pointer;
+}
+.calc-radio-btn.selected {
+border-color: var(--accent-cyan);
+background: rgba(0, 240, 255, 0.12);
+box-shadow: 0 0 20px rgba(0, 240, 255, 0.15);
+}
+.calc-radio-btn strong {
+display: block;
+font-family: 'Unbounded', sans-serif;
+font-size: 0.85rem;
+margin-bottom: 4px;
+}
+.calc-radio-btn span {
+font-family: 'JetBrains Mono', monospace;
+font-size: 0.8rem;
+color: var(--accent-cyan);
+}
+.calc-addons {
+display: grid;
+grid-template-columns: repeat(2, 1fr);
+gap: 12px;
+}
+@media (max-width: 550px) {
+.calc-addons { grid-template-columns: 1fr; }
+}
+.addon-item {
+display: flex;
+align-items: center;
+justify-content: space-between;
+padding: 14px 16px;
+border-radius: 10px;
+border: 1px solid var(--border-glass);
+background: rgba(255, 255, 255, 0.02);
+transition: all 0.25s;
+user-select: none;
+cursor: pointer;
+}
+.addon-item.active {
+border-color: var(--accent-purple);
+background: rgba(138, 43, 226, 0.18);
+}
+.addon-name {
+font-size: 0.88rem;
+}
+.addon-price {
+font-family: 'JetBrains Mono', monospace;
+font-size: 0.8rem;
+color: var(--accent-green);
+}
+.calc-summary {
+background: rgba(6, 6, 9, 0.85);
+border: 1px solid rgba(0, 240, 255, 0.35);
+border-radius: 16px;
+padding: 30px;
+display: flex;
+flex-direction: column;
+justify-content: space-between;
+}
+.summary-row {
+display: flex;
+justify-content: space-between;
+margin-bottom: 14px;
+font-size: 0.95rem;
+color: var(--text-muted);
+}
+.summary-total {
+margin-top: 20px;
+padding-top: 20px;
+border-top: 1px solid var(--border-glass);
+}
+.summary-total .label {
+font-size: 0.85rem;
+color: var(--text-muted);
+font-family: 'JetBrains Mono', monospace;
+}
+.summary-total .amount {
+font-family: 'Unbounded', sans-serif;
+font-size: 2.1rem;
+font-weight: 900;
+color: var(--accent-cyan);
+margin: 6px 0;
+}
+.summary-days {
+font-family: 'JetBrains Mono', monospace;
+font-size: 0.9rem;
+color: var(--accent-green);
+margin-bottom: 24px;
+}
+.steps-grid {
+display: grid;
+grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+gap: 24px;
+}
+.step-card {
+background: var(--bg-card);
+border: 1px solid var(--border-glass);
+padding: 28px;
+border-radius: 16px;
+position: relative;
+}
+.step-num {
+font-family: 'Unbounded', sans-serif;
+font-size: 2.5rem;
+font-weight: 900;
+color: rgba(0, 240, 255, 0.16);
+margin-bottom: 12px;
+}
+.step-card h4 {
+font-family: 'Unbounded', sans-serif;
+font-size: 1.05rem;
+margin-bottom: 10px;
+}
+.step-card p {
+color: var(--text-muted);
+font-size: 0.9rem;
+}
+.faq-list {
+max-width: 850px;
+margin: 0 auto;
+}
+.faq-item {
+border-bottom: 1px solid var(--border-glass);
+}
+.faq-question {
+width: 100%;
+text-align: left;
+background: none;
+border: none;
+color: var(--text-main);
+font-family: 'Unbounded', sans-serif;
+font-size: 1rem;
+padding: 24px 0;
+display: flex;
+justify-content: space-between;
+align-items: center;
+gap: 16px;
+cursor: pointer;
+}
+.faq-icon {
+color: var(--accent-cyan);
+font-size: 1.4rem;
+transition: transform 0.3s;
+}
+.faq-item.open .faq-icon {
+transform: rotate(45deg);
+}
+.faq-answer {
+max-height: 0;
+overflow: hidden;
+transition: max-height 0.35s ease;
+color: var(--text-muted);
+font-size: 0.95rem;
+}
+.faq-item.open .faq-answer {
+max-height: 220px;
+padding-bottom: 24px;
+}
+.cta-box {
+background: linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(138, 43, 226, 0.2));
+border: 1px solid rgba(0, 240, 255, 0.35);
+border-radius: 24px;
+padding: 60px 40px;
+text-align: center;
+position: relative;
+overflow: hidden;
+}
+.cta-box h2 {
+font-family: 'Unbounded', sans-serif;
+font-size: clamp(1.6rem, 3.2vw, 2.6rem);
+margin-bottom: 16px;
+}
+.cta-box p {
+color: var(--text-muted);
+max-width: 600px;
+margin: 0 auto 32px;
+font-size: 1.05rem;
+}
+.floating-tg {
+position: fixed;
+bottom: 24px;
+right: 24px;
+z-index: 999;
+background: #060609;
+border: 1px solid var(--accent-cyan);
+color: var(--text-main);
+padding: 12px 20px;
+border-radius: 50px;
+text-decoration: none;
+font-family: 'JetBrains Mono', monospace;
+font-size: 0.85rem;
+font-weight: 700;
+display: flex;
+align-items: center;
+gap: 10px;
+box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8), 0 0 20px rgba(0, 240, 255, 0.35);
+transition: transform 0.3s, background 0.3s;
+}
+.floating-tg:hover {
+transform: translateY(-4px);
+background: rgba(0, 240, 255, 0.15);
+}
+footer {
+padding: 40px 5%;
+border-top: 1px solid var(--border-glass);
+display: flex;
+justify-content: space-between;
+align-items: center;
+flex-wrap: wrap;
+gap: 16px;
+color: var(--text-muted);
+font-size: 0.85rem;
+}
+.reveal {
+opacity: 0;
+transform: translateY(35px);
+transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+opacity: 1;
+transform: translateY(0);
+}
+
+
+PREVIEW
+EBULX.DEV
+
+Уровни сложности
+Портфолио
+Калькулятор
+Как работаем
+FAQ
+
+
+СПЕЦСВЯЗЬ @Ebulx
+
+СИСТЕМА АКТИВНА // ПРИЕМ ЗАКАЗОВ НА 2026
+
+
+СОЗДАЕМ САЙТЫ, КОТОРЫЕ 
+
+ВЫДЕЛЯЮТ ИЗ ТОЛПЫ
+От молниеносных лендингов за 3 дня до сложных веб-сервисов с кастомной логикой и вау-анимациями. Честные цены без агентских накруток и прямой контакт с разработчиком.
+ОБСУДИТЬ ПРОЕКТ В @Ebulx
+
+
+ВЫБРАТЬ УРОВЕНЬ СЛОЖНОСТИ ↓
+
+
+// HTML5 & CSS3
+// JAVASCRIPT ES6+
+// REACT & NEXT.JS
+// GSAP ANIMATIONS
+// THREE.JS 3D WEB
+// PYTHON & FASTAPI
+// UI/UX HIGH-TECH DESIGN
+// TELEGRAM MINI APPS
+// HTML5 & CSS3
+// JAVASCRIPT ES6+
+// REACT & NEXT.JS
+// GSAP ANIMATIONS
+// THREE.JS 3D WEB
+// PYTHON & FASTAPI
+// UI/UX HIGH-TECH DESIGN
+// TELEGRAM MINI APPS
+
+01 // АРХИТЕКТУРА УСЛУГ
+Уровни сложности разработки
+УРОВЕНЬ 01 // START
+Start / Lite
+Идеально для быстрого запуска, тестирования ниши, экспертов и локального бизнеса.
+Срок: 3–5 дней
+от 6 000 ₽
+• Продающий лендинг или сайт-визитка
+• Адаптация под смартфоны и планшеты
+• Кнопки захвата и перевод заявок в Telegram
+• Базовая анимация появления блоков
+• Подключение домена и SSL-сертификата
+Стек: HTML5, CSS3, Vanilla JS, Telegram API
+ЗАКАЗАТЬ В @Ebulx
+
+УРОВЕНЬ 02 // PRO
+Business / Pro
+Полноценное представительство компании в сети с продуманной структурой и SEO.
+Срок: 7–12 дней
+от 15 000 ₽
+• Многостраничный корпоративный сайт (до 7 стр.)
+• Уникальный UI/UX дизайн под ваш бренд
+• Интеграция с CRM (Bitrix24, AmoCRM) и ТГ
+• Техническая SEO-оптимизация и высокая скорость
+• Интерактивные формы, квизы и карты
+Стек: Next.js / React, Tailwind, Headless CMS
+ЗАКАЗАТЬ В @Ebulx
+
+УРОВЕНЬ 03 // ВЫБОР КЛИЕНТОВ
+E-Commerce / Custom
+Интернет-магазины и имиджевые проекты с вау-анимациями и нестандартным функционалом.
+Срок: 14–21 день
+от 30 000 ₽
+• Каталог товаров, умные фильтры и корзина
+• Подключение онлайн-оплаты (ЮKassa, СБП, Stripe)
+• Сложные GSAP-анимации и параллакс-эффекты
+• Интерактивные калькуляторы стоимости
+• Удобная админ-панель для управления товарами
+Стек: React, Node.js, GSAP, Payment Gateways
+ЗАКАЗАТЬ В @Ebulx
+
+УРОВЕНЬ 04 // MAX
+Enterprise / Web-App
+Сложные веб-приложения, SaaS-платформы, личные кабинеты и сервисы под высокую нагрузку.
+Срок: от 25 дней
+от 55 000 ₽
+• Личные кабинеты пользователей и роли доступа
+• Сложная бэкенд-логика и проектирование БД
+• Интеграция нейросетей (AI API) и внешних сервисов
+• Telegram WebApp (мини-приложения внутри ТГ)
+• Высокая отказоустойчивость и защита данных
+Стек: Next.js, Python/FastAPI, PostgreSQL, Docker
+ОБСУДИТЬ В @Ebulx
+
+
+02 // ИЗБРАННЫЕ РЕЛИЗЫ (НАВЕДИ КУРСОР)
+Интерактивное портфолио
+01. NEXUS EXCHANGE — Крипто-терминал
+Высокоскоростной веб-интерфейс для обмена активов с графиками в реальном времени.
+Уровень 4: Web-App
+React + WebSockets
+
+
+02. KINETIC DROP — Магазин лимитированной одежды
+Интерактивный каталог с 3D-превью товаров, таймерами дропов и мгновенной оплатой.
+Уровень 3: E-Commerce
+GSAP + ЮKassa
+
+
+03. CYBERCORE — Платформа кибербезопасности
+Многостраничный корпоративный портал с калькулятором аудита и закрытым блогом.
+Уровень 2: Business Pro
+Next.js + SEO
+
+
+04. TITAN GYM — Премиум фитнес-пространство
+Агрессивный темный лендинг с записью на пробную тренировку прямо в Telegram.
+Уровень 1: Start / Lite
+Запуск за 4 дня
+
+
+
+03 // РАСЧЕТ БЮДЖЕТА В РЕАЛЬНОМ ВРЕМЕНИ
+Собери свой сайт
+1. Выбери базовый уровень сложности:
+
+
+Уровень 1: Start / Lite
+6 000 ₽ · ~4 дня
+
+
+Уровень 2: Business / Pro
+15 000 ₽ · ~10 дней
+
+
+Уровень 3: E-Commerce
+30 000 ₽ · ~18 дней
+
+
+Уровень 4: Web-App
+55 000 ₽ · ~30 дней
+
+2. Добавь «плюшки» и усиления:
+
+
+Вау-анимации и 3D
++3 000 ₽
+
+
+Интеграция ТГ-бота
++2 500 ₽
+
+
+Прием онлайн-оплаты
++2 500 ₽
+
+
+Продающие тексты
++2 000 ₽
+
+
+SEO-оптимизация
++2 500 ₽
+
+
+Турбо-срочность
++4 000 ₽
+
+
+Спецификация заказа:
+
+База:
+Уровень 1: Start / Lite
+
+
+Доп. опции:
+0 шт.
+
+
+Дополнительные опции не выбраны
+
+ОРИЕНТИРОВОЧНАЯ СТОИМОСТЬ:
+6 000 ₽
+Срок разработки: ~4 дн.
+
+ОТПРАВИТЬ РАСЧЕТ В @Ebulx →
+
+
+
+04 // ПАЙПЛАЙН РАЗРАБОТКИ
+Как мы превращаем идею в код
+01
+Бриф в Telegram
+Списываемся в @Ebulx. Выясняем задачи бизнеса, смотрим конкурентов и фиксируем точную смету без скрытых доплат.
+02
+Прототип и Дизайн
+Проектируем логику экранов, подбираем шрифты, неоновые или строгие акценты и утверждаем визуальную концепцию.
+03
+Код и Анимации
+Пишем чистый, быстрый код, настраиваем интерактивные «плюшки», адаптив под все экраны и подключаем формы захвата.
+04
+Релиз и Поддержка
+Загружаем сайт на хостинг, привязываем домен, проверяем скорость загрузки и передаем все доступы вам в руки.
+05 // БАЗА ЗНАНИЙ
+Частые вопросы
+Что нужно от меня для старта работы?
++
+
+
+Достаточно написать мне в Telegram (@Ebulx) и в свободной форме рассказать, чем вы занимаетесь и какой сайт хотите. Если нет текстов или картинок — помогу собрать и упаковать всё с нуля.
+
+
+
+
+Как происходит оплата?
++
+
+
+Работаем по прозрачной схеме: 50% предоплата перед стартом разработки и 50% после того, как вы проверите готовый работающий сайт на тестовом сервере.
+
+
+
+
+Будет ли сайт нормально работать на телефонах?
++
+
+
+Обязательно. Более 70% трафика сейчас идет со смартфонов. Каждый блок верстается с упором на Mobile-First, чтобы кнопки, шрифты и анимации идеально работали на iOS и Android.
+
+
+
+
+Поможете с покупкой домена и загрузкой в интернет?
++
+
+
+Да, я полностью беру техническую часть на себя: помогу зарегистрировать красивое доменное имя, настрою хостинг, подключу SSL-замок (https) и выведу сайт в сеть.
+
+
+ГОТОВЫ ЗАПУСТИТЬ СВОЙ ПРОЕКТ?
+Не тратьте время на долгие заполнения анкет. Напишите напрямую по спецсвязи — обсудим задачу и подберем оптимальный уровень сложности.
+ПЕРЕЙТИ В СПЕЦСВЯЗЬ: @Ebulx
+
+Спецсвязь: @Ebulx
+© 2026 EBULX.DEV — Профессиональная разработка сайтов.
+Прямой канал связи: @Ebulx
+const cursor = document.getElementById('cursor');
+const hoverPreview = document.getElementById('hoverPreview');
+const previewImg = document.getElementById('previewImg');
+const previewBadge = document.getElementById('previewBadge');
+let mouseX = -200, mouseY = -200;
+let previewX = 0, previewY = 0;
+document.addEventListener('mousemove', (e) => {
+mouseX = e.clientX;
+mouseY = e.clientY;
+cursor.style.left = mouseX + 'px';
+cursor.style.top = mouseY + 'px';
+});
+function animatePreview() {
+previewX += (mouseX - previewX) * 0.14;
+previewY += (mouseY - previewY) * 0.14;
+hoverPreview.style.left = (previewX + 195) + 'px';
+hoverPreview.style.top = (previewY - 35) + 'px';
+requestAnimationFrame(animatePreview);
+}
+animatePreview();
+document.querySelectorAll('.interactable').forEach(el => {
+el.addEventListener('mouseenter', () => {
+const text = el.getAttribute('data-cursor') || '';
+cursor.classList.add('active');
+cursor.textContent = text;
+});
+el.addEventListener('mouseleave', () => {
+cursor.classList.remove('active');
+cursor.textContent = '';
+});
+});
+document.querySelectorAll('.preview-trigger').forEach(el => {
+el.addEventListener('mouseenter', () => {
+const imgUrl = el.getAttribute('data-img');
+const badgeText = el.getAttribute('data-badge');
+if (imgUrl) {
+previewImg.src = imgUrl;
+previewBadge.textContent = badgeText || 'PREVIEW';
+hoverPreview.classList.add('visible');
+}
+});
+el.addEventListener('mouseleave', () => {
+hoverPreview.classList.remove('visible');
+});
+});
+document.querySelectorAll('.magnetic').forEach(btn => {
+btn.addEventListener('mousemove', (e) => {
+const rect = btn.getBoundingClientRect();
+const x = e.clientX - rect.left - rect.width / 2;
+const y = e.clientY - rect.top - rect.height / 2;
+btn.style.transform = translate(${x * 0.25}px, ${y * 0.25}px);
+});
+btn.addEventListener('mouseleave', () => {
+btn.style.transform = 'translate(0px, 0px)';
+});
+});
+document.querySelectorAll('.tilt-card').forEach(card => {
+card.addEventListener('mousemove', (e) => {
+const rect = card.getBoundingClientRect();
+const x = e.clientX - rect.left;
+const y = e.clientY - rect.top;
+const centerX = rect.width / 2;
+const centerY = rect.height / 2;
+const rotateX = ((y - centerY) / centerY) * -6;
+const rotateY = ((x - centerX) / centerX) * 6;
+card.style.transform = perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg);
+});
+card.addEventListener('mouseleave', () => {
+card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg)';
+});
+});
+const phrases = [
+"ВЫДЕЛЯЮТ ИЗ ТОЛПЫ",
+"ПРОДАЮТ НА АВТОМАТЕ",
+"УДИВЛЯЮТ ДИЗАЙНОМ",
+"РАБОТАЮТ НА МАКСИМУМЕ"
+];
+let phraseIdx = 0;
+let charIdx = phrases[0].length;
+let isDeleting = true;
+const typeEl = document.getElementById('type
+writer');
+function typeLoop() {
+const current = phrases[phraseIdx];
+if (isDeleting) {
+typeEl.textContent = current.substring(0, charIdx - 1);
+charIdx--;
+} else {
+typeEl.textContent = current.substring(0, charIdx + 1);
+charIdx++;
+}
+let speed = isDeleting ? 45 : 85;
+if (!isDeleting && charIdx === current.length) {
+speed = 2200;
+isDeleting = true;
+} else if (isDeleting && charIdx === 0) {
+isDeleting = false;
+phraseIdx = (phraseIdx + 1) % phrases.length;
+speed = 400;
+}
+setTimeout(typeLoop, speed);
+}
+setTimeout(typeLoop, 2200);
+const levelBtns = document.querySelectorAll('.calc-radio-btn');
+const addonBtns = document.querySelectorAll('.addon-item');
+const sumBaseName = document.getElementById('sumBaseName');
+const sumAddonsCount = document.getElementById('sumAddonsCount');
+const sumAddonsList = document.getElementById('sumAddonsList');
+const sumTotalPrice = document.getElementById('sumTotalPrice');
+const sumTotalDays = document.getElementById('sumTotalDays');
+const sendCalcTg = document.getElementById('sendCalcTg');
+let selectedLevel = { name: "Уровень 1: Start / Lite", price: 6000, days: 4 };
+let selectedAddons = [];
+function updateCalculator() {
+let totalPrice = selectedLevel.price;
+let totalDays = selectedLevel.days;
+selectedAddons.forEach(item => {
+totalPrice += item.price;
+totalDays += item.days;
+});
+if (totalDays < 2) totalDays = 2;
+sumBaseName.textContent = selectedLevel.name;
+sumAddonsCount.textContent = selectedAddons.length + ' шт.';
+sumAddonsList.textContent = selectedAddons.length > 0
+? 'Выбрано: ' + selectedAddons.map(a => a.name).join(', ')
+: 'Дополнительные опции не выбраны';
+sumTotalPrice.textContent = totalPrice.toLocaleString('ru-RU') + ' ₽';
+sumTotalDays.textContent = Срок разработки: ~${totalDays} дн.;
+let msg = Привет! Собрал расчет на твоем сайте:\n;
+msg += — База: ${selectedLevel.name}\n;
+if (selectedAddons.length > 0) {
+msg += — Доп. опции: ${selectedAddons.map(a => a.name).join(', ')}\n;
+}
+msg += — Итоговый бюджет: ~${totalPrice.toLocaleString('ru-RU')} ₽ (срок ~${totalDays} дн.)\n;
+msg += Обсудим детали?;
+sendCalcTg.href = https://t.me{encodeURIComponent(msg)};
+}
+levelBtns.forEach(btn => {
+btn.addEventListener('click', () => {
+levelBtns.forEach(b => b.classList.remove('selected'));
+btn.classList.add('selected');
+selectedLevel = {
+name: btn.getAttribute('data-name'),
+price: parseInt(btn.getAttribute('data-price')),
+days: parseInt(btn.getAttribute('data-days'))
+};
+updateCalculator();
+});
+});
+addonBtns.forEach(btn => {
+btn.addEventListener('click', () => {
+btn.classList.toggle('active');
+const name = btn.getAttribute('data-name');
+const price = parseInt(btn.getAttribute('data-price'));
+const days = parseInt(btn.getAttribute('data-days'));
+if (btn.classList.contains('active')) {
+selectedAddons.push({ name, price, days });
+} else {
+selectedAddons = selectedAddons.filter(a => a.name !== name);
+}
+updateCalculator();
+});
+});
+updateCalculator();
+document.querySelectorAll('.faq-question').forEach(btn => {
+btn.addEventListener('click', () => {
+btn.parentElement.classList.toggle('open');
+});
+});
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+entries.forEach(entry => {
+if (entry.isIntersecting) {
+entry.target.classList.add('visible');
+}
+});
+}, { threshold: 0.12 });
+reveals.forEach(el => observer.observe(el));
+const canvas = document.getElementById('hero-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+function resizeCanvas() {
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+class Particle {
+constructor() {
+this.x = Math.random() * canvas.width;
+this.y = Math.random() * canvas.height;
+this.vx = (Math.random() - 0.5) * 0.6;
+this.vy = (Math.random() - 0.5) * 0.6;
+this.radius = Math.random() * 2 + 1;
+}
+update() {
+this.x += this.vx;
+this.y += this.vy;
+if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+}
+draw() {
+ctx.beginPath();
+ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+ctx.fillStyle = 'rgba(0, 240, 255, 0.5)';
+ctx.fill();
+}
+}
+function initParticles() {
+particles = [];
+const count = Math.min(75, Math.floor(window.innerWidth / 18));
+for (let i = 0; i < count; i++) {
+particles.push(new Particle());
+}
+}
+initParticles();
+function animateCanvas() {
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+for (let i = 0; i < particles.length; i++) {
+particles[i].update();
+particles[i].draw();
+for (let j = i + 1; j < particles.length; j++) {
+const dx = particles[i].x - particles[j].x;
+const dy = particles[i].y - particles[j].y;
+const dist = Math.sqrt(dx * dx + dy * dy);
+if (dist < 130) {
+ctx.beginPath();
+ctx.strokeStyle = rgba(0, 240, 255, ${0.15 - dist / 900});
+ctx.lineWidth = 1;
+ctx.moveTo(particles[i].x, particles[i].y);
+ctx.lineTo(particles[j].x, particles[j].y);
+ctx.stroke();
+}
+}
+const mdx = particles[i].x - mouseX;
+const mdy = particles[i].y - mouseY;
+const mdist = Math.sqrt(mdx * mdx + mdy * mdy);
+if (mdist < 160) {
+ctx.beginPath();
+ctx.strokeStyle = rgba(138, 43, 226, ${0.4 - mdist / 400});
+ctx.lineWidth = 1.2;
+ctx.moveTo(particles[i].x, particles[i].y);
+ctx.lineTo(mouseX, mouseY);
+ctx.stroke();
+}
+}
+requestAnimationFrame(animateCanvas);
+}
+animateCanvas();
